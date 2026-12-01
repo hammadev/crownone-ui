@@ -25,7 +25,8 @@ It lists every component's props, defaults and examples for the installed versio
 - Empty lists use `EmptyListComponent` (with `isLoading`), never a hand-built info `StatusCard`.
 - Money uses `formatCashWallet(value)` / `formatPointsWallet(value)`. Never concatenate "PKR" or "PTS".
 - Don't hardcode English in shared UI. Built-in component text is translated through `ThemeProvider`'s `strings` prop.
-- Receipts and OTP inputs come from `@crownone/ui/receipt` and `@crownone/ui/otp`, which need extra native modules (see the reference).
+- Receipts, OTP inputs and date pickers come from `@crownone/ui/receipt`, `@crownone/ui/otp` and `@crownone/ui/calendar`, which need extra modules (see the reference).
+- Messages and confirmations go through `useDialog()` (`show` / `await confirm`) with one `DialogProvider` at the root, not hand-built modals.
 - `StyledTabs` and `StatusCard` are named exports; the rest are default components re-exported by name. All are imported the same way from the root.
 
 ## Picking a component
@@ -42,6 +43,11 @@ It lists every component's props, defaults and examples for the installed versio
 | Loading placeholder for a list | `Skeleton` |
 | Spinner | `LoadingComponent` |
 | Segmented switch (e.g. Received / Sent) | `StyledTabs` |
+| Message or error popup | `useDialog().show({ variant, message })` |
+| Yes / no confirmation | `await useDialog().confirm({ message })` |
+| Filters / picker sliding up from the bottom | `BottomSheet` |
+| Single date | `DatePickerField` from `@crownone/ui/calendar` |
+| From–to dates with quick ranges | `DateRangeField` + `quickRangeDates` from `@crownone/ui/calendar` |
 | Modal background | `BlurModalBackdrop` inside a transparent `Modal` |
 | Person / shop initial | `AlphabetAvatar` |
 | Nothing to show in a list | `EmptyListComponent` |

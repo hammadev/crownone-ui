@@ -19,9 +19,10 @@ In an installed project, read `node_modules/@crownone/ui/llms-full.txt` instead 
 - Inputs: StyledTextField, SearchBar, StyledDropdown, StyledCheckbox, StyledRadioButton
 - Feedback: StatusCard, EmptyListComponent, LoadingComponent, Skeleton, FieldError
 - Layout: StyledCard, SummaryValueCard, OrDivider, BottomActionsBar, BlurModalBackdrop
+- Overlays: Dialog, DialogProvider + useDialog (show / confirm), BottomSheet
 - Lists: DateGroupedList, AlphabetGroupedList
 - Utilities: formatCashWallet, formatPointsWallet, useSinglePress, getFieldErrorMessage
-- Optional entry points: `@crownone/ui/receipt` (ShareableReceipt, useShareReceipt), `@crownone/ui/otp` (OtpBoxInput)
+- Optional entry points: `@crownone/ui/receipt` (ShareableReceipt, useShareReceipt), `@crownone/ui/otp` (OtpBoxInput), `@crownone/ui/calendar` (DatePickerField, DateRangeField, CalendarModal)
 
 ## Optional
 

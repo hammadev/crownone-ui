@@ -84,6 +84,12 @@ const { t } = useTranslation();
     tapForDetails: t("TAP_FOR_DETAILS"),
     noRecordFound: t("NO_RECORD_FOUND"),
     shareReceipt: t("SHARE_RECEIPT"),
+    close: t("CLOSE"),
+    confirm: t("CONFIRM"),
+    dateRange: t("DATE_RANGE"),
+    startDate: t("START_DATE"),
+    endDate: t("END_DATE"),
+    selectDate: t("SELECT_DATE"),
   }}
 >
 ```
@@ -461,6 +467,50 @@ Small tinted card with a title and a value, for totals and balances.
 - `items: T[]`, `getNameKey: (item) => string | null | undefined`, `keyExtractor`, `renderItem` (all required)
 - `loading?`, `refreshing?`, `onRefresh?`, `emptyText?`, `ListHeaderComponent?`, `ListFooterComponent?`, `contentContainerStyle?`
 
+### BottomSheet
+
+Sheet that slides up from the bottom, built on React Native's `Modal` (no gesture or native dependencies, so it behaves the same on iOS, Android and web). Use it for filters, pickers and short forms.
+
+- `visible: boolean`, `onClose: () => void`, `children` (all required)
+- `title?`, `dismissible?` (default `true`; when `false` the backdrop, back button and close icon don't close it), `scrollable?` (default `true`), `maxHeightRatio?` (default `0.85`), `contentStyle?`, `testID?`
+
+```tsx
+<BottomSheet visible={showFilters} onClose={() => setShowFilters(false)} title="Filters">
+  {/* filter fields */}
+  <StyledButton title="Apply" onPress={apply} />
+</BottomSheet>
+```
+
+### Dialog
+
+Bottom message dialog with a variant icon, a title, a message and one or two buttons. The same look as the Crown One app's message dialog.
+
+- `visible: boolean`, `message: string` (required)
+- `variant?`: `"error"` (default) | `"success"` | `"warning"` | `"info"`. Sets the icon, the button color and the default title (`strings.errorTitle`, …).
+- `title?`, `buttonText?` (default `strings.close`), `onClose?` (main button and Android back; no main button without it)
+- `secondaryButtonText?` + `onSecondary?`: an outline button on the left (e.g. Cancel)
+- `sticky?` (back button doesn't close it), `containerStyle?`, `testID?`
+
+Most screens should use `useDialog()` instead of rendering `Dialog` themselves.
+
+### DialogProvider and useDialog
+
+`DialogProvider` renders one app-wide `Dialog`. Put it inside `ThemeProvider`, around the app. `useDialog()` returns `DialogApi`:
+
+- `show(options: ShowDialogOptions)`: `{ message, variant?, title?, buttonText?, onClose?, sticky? }`. A new call replaces the dialog on screen.
+- `confirm(options: ConfirmDialogOptions): Promise<boolean>`: `{ message, variant? (default "warning"), title?, confirmText? (default strings.confirm), cancelText? (default strings.cancel) }`. Resolves `true` on confirm, `false` on cancel, back, or when replaced.
+- `hide()`
+
+```tsx
+<ThemeProvider dark={isDark}>
+  <DialogProvider>{/* app */}</DialogProvider>
+</ThemeProvider>
+
+const dialog = useDialog();
+dialog.show({ variant: "success", message: "Order placed" });
+if (await dialog.confirm({ message: "Delete this item?", variant: "error", confirmText: "Delete" })) remove();
+```
+
 ## Hooks and utilities
 
 - `formatCashWallet(value)`: `"PKR 12,500"`. `formatPointsWallet(value)`: `"12,500 PTS"`. Both accept `number | string | null | undefined` and treat invalid values as 0.
@@ -470,7 +520,7 @@ Small tinted card with a title and a value, for totals and balances.
 
 ## Optional entry points
 
-These need extra native modules, so they live in their own entry points. Apps that don't import them don't need the modules.
+These need extra modules, so they live in their own entry points. Apps that don't import them don't need the modules.
 
 ### @crownone/ui/receipt
 
@@ -492,6 +542,31 @@ const { receiptRef, shareReceipt, isSharing } = useShareReceipt();
 <StyledButton title="Share receipt" variant="outline" onPress={shareReceipt} loading={isSharing} disabled={isSharing} />
 ```
 
+### @crownone/ui/calendar
+
+Needs `react-native-calendars` (`npm install react-native-calendars`, pure JS, works on web). All dates are `YYYY-MM-DD` strings.
+
+- `DatePickerField`: a field that opens a calendar. Props: `value?: string | null`, `onChange: (date) => void` (required), `label?`, `placeholder?` (default `strings.selectDate`), `minDate?`, `maxDate?`, `displayFormat?` (default `"DD MMM YYYY"`), `disabled?`, `error?` (message under the field), `containerStyle?`, `testID?`.
+- `DateRangeField`: start and end fields in a card, with optional quick-range chips. Props: `startDate`, `endDate`, `onChangeStart`, `onChangeEnd` (required), `minDate?` / `maxDate?` (default one year ago → today), `title?` (default `strings.dateRange`, `null` hides it), `quickRanges?: QuickRange[]` (`{ key, label }`, labels already translated), `selectedQuickRange?`, `onSelectQuickRange?`, `displayFormat?`, `style?`. The start can't be after the end and the end can't be before the start.
+- `quickRangeDates(days, end?)`: `{ startDate, endDate }` for the last `days` days ending today (or `end`).
+- `CalendarModal`: the calendar on its own, for a custom trigger. Props: `visible`, `onClose`, `onSelect: (date) => void` (it doesn't close itself), `value?`, `minDate?`, `maxDate?`, `title?`, `testID?`. Tapping the month title opens a month/year grid.
+
+```tsx
+import { DatePickerField, DateRangeField, quickRangeDates } from "@crownone/ui/calendar";
+
+<DatePickerField label="Delivery date" value={date} onChange={setDate} minDate={today} />
+
+<DateRangeField
+  startDate={range.startDate}
+  endDate={range.endDate}
+  onChangeStart={(d) => setRange((r) => ({ ...r, startDate: d }))}
+  onChangeEnd={(d) => setRange((r) => ({ ...r, endDate: d }))}
+  quickRanges={[{ key: "7", label: t("LAST_7_DAYS") }, { key: "30", label: t("LAST_30_DAYS") }]}
+  selectedQuickRange={quick}
+  onSelectQuickRange={(k) => { setQuick(k); setRange(quickRangeDates(Number(k))); }}
+/>
+```
+
 ### @crownone/ui/otp
 
 Needs `input-otp-native` (`npm install input-otp-native`).
@@ -506,7 +581,7 @@ import { OtpBoxInput } from "@crownone/ui/otp";
 
 ## TypeScript exports
 
-`AppTheme`, `AppColors`, `UIStrings`, `FormErrors`, `StyledButtonProps`, `StyledButtonVariant`, `StyledChipVariant`, `StatusCardVariant`, `DropdownItem`, `TabItem`, `SkeletonProps`, `DateSection`, `AlphabetSection`. From `@crownone/ui/receipt`: `ShareableReceiptData`, `ShareableReceiptProps`, `ReceiptParty`, `ReceiptDetailRow`.
+`AppTheme`, `AppColors`, `UIStrings`, `FormErrors`, `StyledButtonProps`, `StyledButtonVariant`, `StyledChipVariant`, `StatusCardVariant`, `DropdownItem`, `TabItem`, `SkeletonProps`, `DateSection`, `AlphabetSection`, `BottomSheetProps`, `DialogProps`, `DialogVariant`, `DialogApi`, `ShowDialogOptions`, `ConfirmDialogOptions`. From `@crownone/ui/calendar`: `DatePickerFieldProps`, `DateRangeFieldProps`, `QuickRange`, `CalendarModalProps`. From `@crownone/ui/receipt`: `ShareableReceiptData`, `ShareableReceiptProps`, `ReceiptParty`, `ReceiptDetailRow`.
 
 ```ts
 import type { AppTheme, DropdownItem, TabItem } from "@crownone/ui";

@@ -17,6 +17,8 @@ import {
   AlphabetAvatar,
   BlurModalBackdrop,
   BottomActionsBar,
+  BottomSheet,
+  DialogProvider,
   FieldError,
   LoadingComponent,
   OrDivider,
@@ -35,6 +37,7 @@ import {
   StyledText,
   StyledTextField,
   ThemeProvider,
+  useDialog,
   useTheme,
 } from '@crownone/ui';
 import FOCUS from './focus';
@@ -93,7 +96,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider dark={mode === 'dark'}>
-        <Playground mode={mode} setMode={setMode} />
+        <DialogProvider>
+          <Playground mode={mode} setMode={setMode} />
+        </DialogProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
@@ -160,6 +165,7 @@ function Playground({ mode, setMode }) {
           <LoadingSection />
           <MediaSection />
           <ModalSection onOpen={() => setModalVisible(true)} />
+          <DialogSection />
           <ActionsBarSection />
         </ScrollView>
       </FocusContext.Provider>
@@ -544,6 +550,32 @@ function ModalSection({ onOpen }) {
   return (
     <Section title="BlurModalBackdrop" components={['BlurModalBackdrop']} subtitle="Opens a modal over a blurred backdrop">
       <StyledButton title="Open modal" variant="outline" onPress={onOpen} />
+    </Section>
+  );
+}
+
+function DialogSection() {
+  const dialog = useDialog();
+  const [sheet, setSheet] = useState(false);
+  const [answer, setAnswer] = useState('');
+  return (
+    <Section
+      title="Dialog + BottomSheet"
+      components={['Dialog', 'DialogProvider', 'useDialog', 'BottomSheet']}
+      subtitle="useDialog().show / confirm, and a sheet from the bottom"
+    >
+      <StyledButton title="Show success" variant="success" onPress={() => dialog.show({ variant: 'success', message: 'Order placed' })} />
+      <StyledButton
+        title="Ask to confirm"
+        variant="outline"
+        onPress={async () => setAnswer((await dialog.confirm({ variant: 'error', message: 'Delete this item?', confirmText: 'Delete' })) ? 'Deleted' : 'Kept')}
+      />
+      {answer ? <StyledText small textColor="textMuted">Answer: {answer}</StyledText> : null}
+      <StyledButton title="Open bottom sheet" variant="light" onPress={() => setSheet(true)} />
+      <BottomSheet visible={sheet} onClose={() => setSheet(false)} title="Filters">
+        <StyledText p>Filters, pickers and short forms go here.</StyledText>
+        <StyledButton title="Apply" onPress={() => setSheet(false)} />
+      </BottomSheet>
     </Section>
   );
 }

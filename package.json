@@ -21,6 +21,11 @@
       "require": "./lib/commonjs/otp.js",
       "types": "./lib/typescript/otp.d.ts"
     },
+    "./calendar": {
+      "import": "./lib/module/calendar.js",
+      "require": "./lib/commonjs/calendar.js",
+      "types": "./lib/typescript/calendar.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "source": "src/index.ts",
@@ -67,6 +72,7 @@
     "input-otp-native": ">=0.6",
     "react": ">=18",
     "react-native": ">=0.73",
+    "react-native-calendars": ">=1.1300.0",
     "react-native-reanimated": ">=3",
     "react-native-safe-area-context": ">=4",
     "react-native-size-matters": ">=0.4",
@@ -79,6 +85,9 @@
     "input-otp-native": {
       "optional": true
     },
+    "react-native-calendars": {
+      "optional": true
+    },
     "react-native-view-shot": {
       "optional": true
     }
@@ -88,6 +97,7 @@
     "expo-sharing": "~14.0.8",
     "input-otp-native": "^0.6.0",
     "react-native-builder-bob": "^0.37.0",
+    "react-native-calendars": "^1.1314.0",
     "react-native-view-shot": "4.0.3",
     "typescript": "^5.3.0"
   },

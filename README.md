@@ -55,6 +55,12 @@ Themed atoms and molecules with light and dark mode built in, so every Crown One
   | | | | | [DateGroupedList](#dategroupedlist) |
   | | | | | [AlphabetGroupedList](#alphabetgroupedlist) |
 
+  | Overlays | Dates (`@crownone/ui/calendar`) |
+  |---|---|
+  | [Dialog](#dialog) | [DatePickerField](#crownoneuicalendar) |
+  | [DialogProvider / useDialog](#dialogprovider-and-usedialog) | [DateRangeField](#crownoneuicalendar) |
+  | [BottomSheet](#bottomsheet) | [CalendarModal](#crownoneuicalendar) |
+
 - [Theming](#theming)
   - [Translations](#translations)
 - [Utilities](#utilities)
@@ -1296,6 +1302,75 @@ Props are the same as `DateGroupedList`, with `getNameKey: (item: T) => string |
 
 ---
 
+### Dialog
+
+A bottom message dialog with a variant icon, title, message and one or two buttons. Same look as the Crown One app's message dialog. Usually shown through [`useDialog()`](#dialogprovider-and-usedialog) instead of rendered directly.
+
+```tsx
+import { Dialog } from '@crownone/ui';
+
+<Dialog visible={visible} variant="success" message="Order placed" onClose={() => setVisible(false)} />
+```
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `visible` | `boolean` | — | Required |
+| `message` | `string` | — | Required |
+| `variant` | `'error' \| 'success' \| 'warning' \| 'info'` | `'error'` | Icon, button color and default title |
+| `title` | `string` | variant title from `strings` | Heading |
+| `buttonText` | `string` | `strings.close` | Main button label |
+| `onClose` | `() => void` | — | Main button and Android back. No main button without it |
+| `secondaryButtonText` / `onSecondary` | `string` / `() => void` | — | Outline button on the left (e.g. Cancel) |
+| `sticky` | `boolean` | `false` | Back button doesn't close it |
+| `containerStyle`, `testID` | | — | |
+
+---
+
+### DialogProvider and useDialog
+
+One app-wide dialog you can open from anywhere. Wrap the app once, inside `ThemeProvider`:
+
+```tsx
+import { DialogProvider, useDialog } from '@crownone/ui';
+
+<ThemeProvider dark={isDark}>
+  <DialogProvider>{/* app */}</DialogProvider>
+</ThemeProvider>
+
+const dialog = useDialog();
+dialog.show({ variant: 'success', message: 'Saved' });
+const ok = await dialog.confirm({ message: 'Delete this item?', variant: 'error', confirmText: 'Delete' });
+```
+
+- `show({ message, variant?, title?, buttonText?, onClose?, sticky? })`: a new call replaces the dialog on screen.
+- `confirm({ message, variant? = 'warning', title?, confirmText? = strings.confirm, cancelText? = strings.cancel })`: resolves `true` for confirm, `false` for cancel or back.
+- `hide()`
+
+---
+
+### BottomSheet
+
+Slides up from the bottom. Built on React Native's `Modal`, with no gesture or native dependencies, so it behaves the same on iOS, Android and web.
+
+```tsx
+import { BottomSheet } from '@crownone/ui';
+
+<BottomSheet visible={open} onClose={() => setOpen(false)} title="Filters">
+  {/* content */}
+</BottomSheet>
+```
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `visible`, `onClose`, `children` | | — | Required |
+| `title` | `string` | — | Header title |
+| `dismissible` | `boolean` | `true` | Backdrop, back button and close icon close it |
+| `scrollable` | `boolean` | `true` | Wraps the content in a `ScrollView` |
+| `maxHeightRatio` | `number` | `0.85` | Max height as a fraction of the screen |
+| `contentStyle`, `testID` | | — | |
+
+---
+
 ## Theming
 
 ### Built-in themes
@@ -1464,6 +1539,35 @@ const { receiptRef, shareReceipt, isSharing } = useShareReceipt();
 <StyledButton title="Share receipt" variant="outline" onPress={shareReceipt} loading={isSharing} />
 ```
 
+### `@crownone/ui/calendar`
+
+Date pickers built on `react-native-calendars` (pure JS, works on web). Dates are `YYYY-MM-DD` strings.
+
+```bash
+npm install react-native-calendars
+```
+
+```tsx
+import { DatePickerField, DateRangeField, CalendarModal, quickRangeDates } from '@crownone/ui/calendar';
+
+<DatePickerField label="Delivery date" value={date} onChange={setDate} minDate="2026-01-01" />
+
+<DateRangeField
+  startDate={range.startDate}
+  endDate={range.endDate}
+  onChangeStart={(d) => setRange((r) => ({ ...r, startDate: d }))}
+  onChangeEnd={(d) => setRange((r) => ({ ...r, endDate: d }))}
+  quickRanges={[{ key: '7', label: '7 days' }, { key: '30', label: '30 days' }]}
+  selectedQuickRange={quick}
+  onSelectQuickRange={(k) => { setQuick(k); setRange(quickRangeDates(Number(k))); }}
+/>
+```
+
+- **DatePickerField**: `value`, `onChange` (required), `label`, `placeholder` (default `strings.selectDate`), `minDate`, `maxDate`, `displayFormat` (default `DD MMM YYYY`), `disabled`, `error`, `containerStyle`, `testID`.
+- **DateRangeField**: `startDate`, `endDate`, `onChangeStart`, `onChangeEnd` (required), `minDate`/`maxDate` (default one year ago → today), `title` (`null` hides it), `quickRanges`, `selectedQuickRange`, `onSelectQuickRange`, `displayFormat`, `style`.
+- **CalendarModal**: the calendar alone for a custom trigger: `visible`, `onClose`, `onSelect`, `value`, `minDate`, `maxDate`, `title`. Tapping the month title opens a month/year grid.
+- **quickRangeDates(days, end?)**: `{ startDate, endDate }` for the last `days` days.
+
 ### `@crownone/ui/otp`
 
 `OtpBoxInput`: one box per digit.
@@ -1499,7 +1603,14 @@ import type {
   DropdownItem,
   TabItem,
   SkeletonProps,
+  BottomSheetProps,
+  DialogProps,
+  DialogVariant,
+  DialogApi,
+  ShowDialogOptions,
+  ConfirmDialogOptions,
 } from '@crownone/ui';
+import type { DatePickerFieldProps, DateRangeFieldProps, QuickRange, CalendarModalProps } from '@crownone/ui/calendar';
 ```
 
 ---
@@ -1515,13 +1626,14 @@ import type {
 | `expo-image` | `>= 1` | `StyledImage` (iOS and Android) |
 | `expo-linear-gradient` | `>= 13` | `StyledButton` (primary gradient) |
 | `react-native-reanimated` | `>= 3` | `Skeleton` |
-| `react-native-safe-area-context` | `>= 4` | `BottomActionsBar` |
+| `react-native-safe-area-context` | `>= 4` | `BottomActionsBar`, `Dialog`, `BottomSheet` |
 | `react-native-size-matters` | `>= 0.4` | `AlphabetAvatar` |
 | `react-native-view-shot` | `>= 4` | `@crownone/ui/receipt` only (optional) |
 | `expo-sharing` | `>= 13` | `@crownone/ui/receipt` only (optional) |
 | `input-otp-native` | `>= 0.6` | `@crownone/ui/otp` only (optional) |
+| `react-native-calendars` | `>= 1.1300.0` | `@crownone/ui/calendar` only (optional) |
 
-`dayjs` (used by `DateGroupedList`) is installed automatically as a regular dependency.
+`dayjs` (used by `DateGroupedList` and the date pickers) is installed automatically as a regular dependency.
 
 ---
 

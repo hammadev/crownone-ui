@@ -19,6 +19,16 @@ export type UIStrings = {
   noRecordFound: string;
   /** useShareReceipt share sheet title (Android). */
   shareReceipt: string;
+  /** Dialog default button, BottomSheet / calendar close label. */
+  close: string;
+  /** useDialog().confirm() default buttons. */
+  confirm: string;
+  /** DateRangeField title and field labels. */
+  dateRange: string;
+  startDate: string;
+  endDate: string;
+  /** DatePickerField placeholder when none is passed. */
+  selectDate: string;
 };
 
 export const defaultStrings: UIStrings = {
@@ -32,6 +42,12 @@ export const defaultStrings: UIStrings = {
   tapForDetails: "Tap to check details.",
   noRecordFound: "No record found",
   shareReceipt: "Share Receipt",
+  close: "Close",
+  confirm: "Confirm",
+  dateRange: "Date range",
+  startDate: "Start date",
+  endDate: "End date",
+  selectDate: "Select date",
 };
 
 export const StringsContext = createContext<UIStrings>(defaultStrings);
